@@ -1,0 +1,254 @@
+[
+ {
+  "cls": 1,
+  "cy": 1611,
+  "cx": 270,
+  "half": 28,
+  "note": "west lake centre"
+ },
+ {
+  "cls": 1,
+  "cy": 783,
+  "cx": 2122,
+  "half": 24,
+  "note": "north lake"
+ },
+ {
+  "cls": 1,
+  "cy": 1917,
+  "cx": 2082,
+  "half": 24,
+  "note": "south-east lake"
+ },
+ {
+  "cls": 1,
+  "cy": 1758,
+  "cx": 2376,
+  "half": 18,
+  "note": "lake"
+ },
+ {
+  "cls": 1,
+  "cy": 1038,
+  "cx": 1946,
+  "half": 18,
+  "note": "lake"
+ },
+ {
+  "cls": 1,
+  "cy": 934,
+  "cx": 476,
+  "half": 18,
+  "note": "pond"
+ },
+ {
+  "cls": 1,
+  "cy": 779,
+  "cx": 2120,
+  "half": 14,
+  "note": "algae-rich shallow water"
+ },
+ {
+  "cls": 1,
+  "cy": 1310,
+  "cx": 1009,
+  "half": 14,
+  "note": "algae-rich shallow water"
+ },
+ {
+  "cls": 2,
+  "cy": 857,
+  "cx": 723,
+  "half": 24,
+  "note": "closed canopy forest"
+ },
+ {
+  "cls": 2,
+  "cy": 1538,
+  "cx": 2115,
+  "half": 18,
+  "note": "closed canopy"
+ },
+ {
+  "cls": 2,
+  "cy": 619,
+  "cx": 1134,
+  "half": 24,
+  "note": "forest"
+ },
+ {
+  "cls": 2,
+  "cy": 2118,
+  "cx": 2168,
+  "half": 24,
+  "note": "dense canopy"
+ },
+ {
+  "cls": 2,
+  "cy": 1900,
+  "cx": 1600,
+  "half": 18,
+  "note": "hillside grove"
+ },
+ {
+  "cls": 3,
+  "cy": 893,
+  "cx": 2410,
+  "half": 14,
+  "note": "lawn beside track"
+ },
+ {
+  "cls": 3,
+  "cy": 981,
+  "cx": 1645,
+  "half": 12,
+  "note": "lawn"
+ },
+ {
+  "cls": 3,
+  "cy": 2009,
+  "cx": 1124,
+  "half": 16,
+  "note": "parkland short vegetation"
+ },
+ {
+  "cls": 4,
+  "cy": 1700,
+  "cx": 975,
+  "half": 30,
+  "note": "pitch infield"
+ },
+ {
+  "cls": 4,
+  "cy": 1760,
+  "cx": 975,
+  "half": 18,
+  "note": "pitch infield b"
+ },
+ {
+  "cls": 5,
+  "cy": 889,
+  "cx": 2592,
+  "half": 10,
+  "note": "road surface"
+ },
+ {
+  "cls": 5,
+  "cy": 1306,
+  "cx": 1571,
+  "half": 10,
+  "note": "road junction"
+ },
+ {
+  "cls": 5,
+  "cy": 964,
+  "cx": 1027,
+  "half": 8,
+  "note": "dark carriageway"
+ },
+ {
+  "cls": 6,
+  "cy": 614,
+  "cx": 2479,
+  "half": 16,
+  "note": "pale plaza"
+ },
+ {
+  "cls": 6,
+  "cy": 467,
+  "cx": 1912,
+  "half": 10,
+  "note": "pavement"
+ },
+ {
+  "cls": 6,
+  "cy": 613,
+  "cx": 2486,
+  "half": 12,
+  "note": "plaza b"
+ },
+ {
+  "cls": 6,
+  "cy": 442,
+  "cx": 1882,
+  "half": 12,
+  "note": "pavement between sheds"
+ },
+ {
+  "cls": 7,
+  "cy": 1510,
+  "cx": 1437,
+  "half": 14,
+  "note": "metal dome"
+ },
+ {
+  "cls": 7,
+  "cy": 770,
+  "cx": 1412,
+  "half": 11,
+  "note": "white roofs"
+ },
+ {
+  "cls": 7,
+  "cy": 936,
+  "cx": 1036,
+  "half": 11,
+  "note": "dark roof w/ skylights"
+ },
+ {
+  "cls": 7,
+  "cy": 521,
+  "cx": 2730,
+  "half": 14,
+  "note": "white/grey roofs"
+ },
+ {
+  "cls": 8,
+  "cy": 1322,
+  "cx": 2598,
+  "half": 14,
+  "note": "300 m track straight"
+ },
+ {
+  "cls": 8,
+  "cy": 1327,
+  "cx": 2599,
+  "half": 12,
+  "note": "300 m track straight b"
+ },
+ {
+  "cls": 8,
+  "cy": 1592,
+  "cx": 990,
+  "half": 6,
+  "note": "400 m track top straight"
+ },
+ {
+  "cls": 8,
+  "cy": 1875,
+  "cx": 990,
+  "half": 6,
+  "note": "400 m track bottom straight"
+ },
+ {
+  "cls": 9,
+  "cy": 710,
+  "cx": 2637,
+  "half": 16,
+  "note": "sparse dry field"
+ },
+ {
+  "cls": 9,
+  "cy": 330,
+  "cx": 2000,
+  "half": 16,
+  "note": "construction site"
+ },
+ {
+  "cls": 9,
+  "cy": 400,
+  "cx": 2100,
+  "half": 16,
+  "note": "construction site b"
+ }
+]

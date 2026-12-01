@@ -1,0 +1,162 @@
+[
+ {
+  "file": "\u9065\u611f\u6750\u6599\\baiduwangpan\\\u9065\u611f\u6570\u636e\\baiduwangpan\\\u9065\u611f\u6570\u636e\\HSI\\raw_1200_rd_rf_or",
+  "expected": 2005723648,
+  "size": 2005723648,
+  "ok": true,
+  "n_nonfinite": 0,
+  "n_negative": 0,
+  "rows_all_zero_frac": 0.003
+ },
+ {
+  "file": "history\\HSI\\raw_1200_rd_rf_or",
+  "expected": 2005723648,
+  "size": 2005723648,
+  "ok": true,
+  "n_nonfinite": 0,
+  "n_negative": 0,
+  "rows_all_zero_frac": 0.003
+ },
+ {
+  "file": "\u9065\u611f\u6750\u6599\\baiduwangpan\\\u9065\u611f\u6570\u636e\\baiduwangpan\\\u9065\u611f\u6570\u636e\\HSI\\raw_3088_rd_rf_or",
+  "expected": 2500224000,
+  "size": 2500224000,
+  "ok": true,
+  "n_nonfinite": 0,
+  "n_negative": 0,
+  "rows_all_zero_frac": 0.0022
+ },
+ {
+  "file": "history\\HSI\\raw_3088_rd_rf_or",
+  "expected": 2500224000,
+  "size": 2500224000,
+  "ok": true,
+  "n_nonfinite": 0,
+  "n_negative": 0,
+  "rows_all_zero_frac": 0.0022
+ },
+ {
+  "file": "\u9065\u611f\u6750\u6599\\baiduwangpan\\\u9065\u611f\u6570\u636e\\baiduwangpan\\\u9065\u611f\u6570\u636e\\HSI\\raw_5232_rd_rf_or",
+  "expected": 2431114240,
+  "size": 2431114240,
+  "ok": true,
+  "n_nonfinite": 0,
+  "n_negative": 0,
+  "rows_all_zero_frac": 0.0024
+ },
+ {
+  "file": "\u9065\u611f\u6750\u6599\\baiduwangpan\\\u9065\u611f\u6570\u636e\\baiduwangpan\\\u9065\u611f\u6570\u636e\\HSI\\raw_7216_rd_rf_or",
+  "expected": 1594651136,
+  "size": 1594651136,
+  "ok": true,
+  "n_nonfinite": 0,
+  "n_negative": 0,
+  "rows_all_zero_frac": 0.0036
+ },
+ {
+  "file": "\u9065\u611f\u6750\u6599\\baiduwangpan\\\u9065\u611f\u6570\u636e\\baiduwangpan\\\u9065\u611f\u6570\u636e\\HSI\\raw_8784_rd_rf_or",
+  "expected": 1491452160,
+  "size": 1491452160,
+  "ok": true,
+  "n_nonfinite": 0,
+  "n_negative": 0,
+  "rows_all_zero_frac": 0.0041
+ },
+ {
+  "file": "\u9065\u611f\u6750\u6599\\baiduwangpan\\\u9065\u611f\u6570\u636e\\baiduwangpan\\\u9065\u611f\u6570\u636e\\HSI\\raw_10096_rd_rf_or",
+  "expected": 1024869888,
+  "size": 1024869888,
+  "ok": true,
+  "n_nonfinite": 0,
+  "n_negative": 0,
+  "rows_all_zero_frac": 0.004
+ },
+ {
+  "file": "\u9065\u611f\u6750\u6599\\baiduwangpan\\\u9065\u611f\u6570\u636e\\baiduwangpan\\\u9065\u611f\u6570\u636e\\HSI\\raw_10096_rd_rf_or2.tif",
+  "shape": [
+   272,
+   1246,
+   756
+  ],
+  "dtype": "float32",
+  "size": 1027582638,
+  "nan": 0,
+  "ok": true
+ },
+ {
+  "file": "\u9065\u611f\u6750\u6599\\baiduwangpan\\\u9065\u611f\u6570\u636e\\baiduwangpan\\\u9065\u611f\u6570\u636e\\HSI\\raw_1200_rd_rf_or2.tif",
+  "shape": [
+   272,
+   1978,
+   932
+  ],
+  "dtype": "float32",
+  "size": 2010029230,
+  "nan": 0,
+  "ok": true
+ },
+ {
+  "file": "\u9065\u611f\u6750\u6599\\baiduwangpan\\\u9065\u611f\u6570\u636e\\baiduwangpan\\\u9065\u611f\u6570\u636e\\HSI\\raw_3088_rd_rf_or2.tif",
+  "shape": [
+   272,
+   2298,
+   1000
+  ],
+  "dtype": "float32",
+  "size": 2510226496,
+  "nan": 0,
+  "ok": true
+ },
+ {
+  "file": "\u9065\u611f\u6750\u6599\\baiduwangpan\\\u9065\u611f\u6570\u636e\\baiduwangpan\\\u9065\u611f\u6570\u636e\\HSI\\raw_5232_rd_rf_or2.tif",
+  "shape": [
+   272,
+   2108,
+   1060
+  ],
+  "dtype": "float32",
+  "size": 2440289856,
+  "nan": 0,
+  "ok": true
+ },
+ {
+  "file": "\u9065\u611f\u6750\u6599\\baiduwangpan\\\u9065\u611f\u6570\u636e\\baiduwangpan\\\u9065\u611f\u6570\u636e\\HSI\\raw_7216_rd_rf_or2.tif",
+  "shape": [
+   272,
+   1658,
+   884
+  ],
+  "dtype": "float32",
+  "size": 1598260398,
+  "nan": 0,
+  "ok": true
+ },
+ {
+  "file": "\u9065\u611f\u6750\u6599\\baiduwangpan\\\u9065\u611f\u6570\u636e\\baiduwangpan\\\u9065\u611f\u6570\u636e\\HSI\\raw_8784_rd_rf_or2.tif",
+  "shape": [
+   272,
+   1474,
+   930
+  ],
+  "dtype": "float32",
+  "size": 1494661038,
+  "nan": 0,
+  "ok": true
+ },
+ {
+  "file": "\u9065\u611f\u6750\u6599\\baiduwangpan\\\u9065\u611f\u6570\u636e\\baiduwangpan\\\u9065\u611f\u6570\u636e\\DSM\\ZhuHai_AW3D30.TIF",
+  "shape": [
+   3300,
+   5187
+  ],
+  "dtype": "int16",
+  "valid": 17117100,
+  "ok": true
+ },
+ {
+  "file": "history\\\u9065\u611f\u6570\u636e\\ENVI.5.6.2.zip.baiduyun.p.downloading",
+  "size": 4290557381,
+  "ok": false,
+  "err": "File is not a zip file"
+ }
+]
