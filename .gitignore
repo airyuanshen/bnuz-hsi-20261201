@@ -1,0 +1,118 @@
+﻿# ==============================================================================
+# BNU Zhuhai UAV Hyperspectral Mapping Project — .gitignore
+# ==============================================================================
+
+# ---- 1. Root-level local data, runtime workspace, and generated products -----
+# Leading slash `/` ensures `src/bnuz_hsi/data/` is NEVER ignored!
+/data/
+!/src/bnuz_hsi/data/
+/work/
+/out/
+/history/
+/uv.toml
+
+# ---- 2. Remote sensing, GIS rasters, point clouds & raw archives -------------
+*.dat
+*.hdr
+*.sta
+*.bsq
+*.bil
+*.bip
+*.img
+*.tif
+*.TIF
+*.tiff
+*.TIFF
+*.tfw
+*.ovr
+*.aux.xml
+*.kml
+*.kmz
+*.dxf
+*.shp
+*.shx
+*.dbf
+*.prj
+*.cpg
+*.las
+*.laz
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.rar
+*.downloading
+*.baiduyun.p.downloading
+
+# ---- 3. Arrays, feature memmaps & trained model weights ----------------------
+*.npy
+*.npz
+*.f16
+*.f32
+*.f64
+*.mmap
+*.h5
+*.hdf5
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.joblib
+*.pkl
+*.pickle
+*.cbm
+*.ubj
+
+# ---- 4. ML framework runtime artifacts & HuggingFace caches ------------------
+catboost_info/
+wandb/
+mlruns/
+runs/
+lightning_logs/
+.huggingface/
+huggingface_cache/
+
+# ---- 5. Python bytecode, virtualenvs, packaging & caches ---------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+.conda/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# ---- 6. Secrets, logs & temporary files --------------------------------------
+.env
+.env.*
+!.env.example
+*.log
+*.tmp
+*.bak
+*.swp
+*.swo
+*~
+
+# ---- 7. IDE & OS clutter -----------------------------------------------------
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+.DS_Store
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/

@@ -1,0 +1,85 @@
+{
+ "bundle": "champion_v3",
+ "models": {
+  "ms_ssrn_gpu": 0.4,
+  "sp_gat_gpu": 0.3,
+  "hsi_dinov3sat_rf": 0.3
+ },
+ "n_features": 70,
+ "res_m": 0.364,
+ "extent_deg": [
+  113.52769075785365,
+  22.34943639455925,
+  113.53771750321195,
+  22.357065643069976
+ ],
+ "total_mapped_ha": 57.25,
+ "infer_timings_s": {
+  "tabular_single_pass_io": 9.93,
+  "hsi_dinov3sat_rf": 58.69,
+  "ms_ssrn_gpu": 99.22,
+  "sp_gat_gpu": 1.33,
+  "post_and_export": 3.89
+ },
+ "total_infer_seconds": 173.65,
+ "water": {
+  "cn": "水体",
+  "px": 315534,
+  "ha": 4.18,
+  "pct": 7.3
+ },
+ "tree": {
+  "cn": "乔木/林地",
+  "px": 1968327,
+  "ha": 26.08,
+  "pct": 45.55
+ },
+ "grass": {
+  "cn": "草坪与低矮植被",
+  "px": 715621,
+  "ha": 9.48,
+  "pct": 16.56
+ },
+ "art_turf": {
+  "cn": "人工草皮(运动场)",
+  "px": 56274,
+  "ha": 0.75,
+  "pct": 1.3
+ },
+ "asphalt": {
+  "cn": "沥青路面",
+  "px": 304744,
+  "ha": 4.04,
+  "pct": 7.05
+ },
+ "concrete": {
+  "cn": "水泥铺装/广场",
+  "px": 263210,
+  "ha": 3.49,
+  "pct": 6.09
+ },
+ "building": {
+  "cn": "建筑屋顶",
+  "px": 334935,
+  "ha": 4.44,
+  "pct": 7.75
+ },
+ "red_track": {
+  "cn": "红色塑胶跑道",
+  "px": 163431,
+  "ha": 2.17,
+  "pct": 3.78
+ },
+ "sparse_veg": {
+  "cn": "稀疏/枯黄植被",
+  "px": 67753,
+  "ha": 0.9,
+  "pct": 1.57
+ },
+ "shadow": {
+  "cn": "阴影",
+  "px": 131412,
+  "ha": 1.74,
+  "pct": 3.04
+ }
+}
