@@ -39,19 +39,20 @@ def neighborhood_heights(grid, radius=SUPPORT_RADIUS_PIXELS, tree_support=1.0):
         raise ValueError("Neighborhood radius must be nonnegative")
     if not 0 < tree_support <= 1:
         raise ValueError("Tree support must lie in (0, 1]")
+    valid = np.isfinite(grid) & (grid >= 0)
     if radius == 0:
-        return grid, grid
+        clean = np.where(valid, grid, np.nan).astype(np.float32, copy=False)
+        return clean, clean
     rows, cols = np.ogrid[-radius:radius + 1, -radius:radius + 1]
     disk = rows**2 + cols**2 <= radius**2
-    valid = np.isfinite(grid) & (grid >= 0)
     upper = maximum_filter(np.where(valid, grid, np.inf), footprint=disk, mode="constant", cval=np.inf)
     lower = minimum_filter(np.where(valid, grid, -np.inf), footprint=disk, mode="constant", cval=-np.inf)
     if tree_support < 1:
-        footprint = disk.astype(np.int16)
+        footprint = disk.astype(np.int32)
         size = int(footprint.sum())
         low = valid & (grid <= TREE_TO_GRASS_MAX_M)
-        low_count = convolve(low.astype(np.int16), footprint, mode="constant", cval=0)
-        valid_count = convolve(valid.astype(np.int16), footprint, mode="constant", cval=0)
+        low_count = convolve(low.astype(np.int32), footprint, mode="constant", cval=0)
+        valid_count = convolve(valid.astype(np.int32), footprint, mode="constant", cval=0)
         supported = low & (valid_count == size) & (low_count >= tree_support * size)
         upper[supported] = TREE_TO_GRASS_MAX_M
     return upper, lower
@@ -101,7 +102,9 @@ def refine_map(v3_map, canopy_grid, output, radius=SUPPORT_RADIUS_PIXELS, *, roo
                 raise ValueError("Expected a prepared v5 roof-support raster")
             height = read_canopy_grid(canopy)
             upper, lower = neighborhood_heights(height, radius, tree_support)
-            with rasterio.open(staged_map, "w", **dict(base.profile, nodata=0)) as dest:
+            profile = dict(base.profile, nodata=0)
+            profile.pop("photometric", None)
+            with rasterio.open(staged_map, "w", **profile) as dest:
                 for _, window in base.block_windows(1):
                     labels = base.read(1, window=window)
                     if np.any(labels > 10):

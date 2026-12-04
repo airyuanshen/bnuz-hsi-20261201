@@ -10,8 +10,10 @@ import os
 import sys
 
 ROOT = os.environ.get("HSI_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-CODE = os.path.join(ROOT, "code")
-DATA = os.path.join(ROOT, "data")
+CODE = os.environ.get("HSI_CODE") or (
+    os.path.join(ROOT, "code") if os.path.exists(os.path.join(ROOT, "code", "main.py")) else ROOT
+)
+DATA = os.environ.get("BNUZ_HSI_DATA", os.path.join(ROOT, "data"))
 sys.path.insert(0, os.path.join(CODE, "src"))
 os.environ.setdefault("BNUZ_HSI_DATA", DATA)
 
@@ -58,40 +60,38 @@ def check_code():
 
 def check_data():
     section("raw data (via the project's own ENVI reader)")
-    try:
-        from bnuz_hsi.config import STRIPS
-        from bnuz_hsi.data.envi import Strip  # noqa
-    except Exception:
-        from bnuz_hsi.config import STRIPS
-        Strip = None
+    from bnuz_hsi.config import STRIPS
+    from bnuz_hsi.data.envi import EnviStrip
     import numpy as np
     total = 0
+    hsi_dir = os.path.join(DATA, "HSI")
     for stem in STRIPS:
-        p = os.path.join(DATA, "HSI", stem)
+        p = os.path.join(hsi_dir, stem)
         h = p + ".hdr"
         if not (os.path.exists(p) and os.path.exists(h)):
             print(f"{BAD} {stem}: missing data or hdr")
             continue
         try:
-            txt = open(h, encoding="latin-1").read()
-            import re
-            g = lambda k: re.search(r"^\s*" + k + r"\s*=\s*(.+)$", txt, re.M).group(1).strip()
-            ns, nl, nb = int(g("samples")), int(g("lines")), int(g("bands"))
-            exp = ns * nl * nb * 4
+            strip = EnviStrip(stem, hsi_dir=hsi_dir)
+            exp = strip.samples * strip.lines * strip.bands * strip.dtype.itemsize
             got = os.path.getsize(p)
-            mm = np.memmap(p, dtype="f4", mode="r", shape=(nb, nl, ns))
-            sub = np.asarray(mm[[0, nb // 2, nb - 1]][:, ::97, ::101], dtype=np.float32)
+            sub = np.asarray(
+                strip.mm[[0, strip.bands // 2, strip.bands - 1]][:, ::97, ::101],
+                dtype=np.float32,
+            )
             valid = float((np.abs(sub).sum(0) > 1e-3).mean())
             total += got
             flag = OK if (exp == got and np.isfinite(sub).all()) else BAD
-            print(f"{flag} {stem:22s} {nl}x{ns}x{nb} {got/1e9:.2f} GB "
+            print(f"{flag} {stem:22s} {strip.lines}x{strip.samples}x{strip.bands} {got/1e9:.2f} GB "
                   f"size_match={exp == got} valid={valid*100:.1f}% finite={bool(np.isfinite(sub).all())}")
         except Exception as e:
             print(f"{BAD} {stem}: {type(e).__name__}: {e}")
     print(f"  total HSI bytes: {total/1e9:.2f} GB")
-    for p in ("DSM/ZhuHai_AW3D30.TIF", "KML/BeiShiDa_fly.kml"):
-        f = os.path.join(DATA, p)
-        print(f"{OK if os.path.exists(f) else BAD} {p}")
+    dsm_p = os.path.join(DATA, "DSM", "ZhuHai_AW3D30.TIF")
+    print(f"{OK if os.path.exists(dsm_p) else BAD} DSM/ZhuHai_AW3D30.TIF")
+    kml_candidates = ("KML Files/BeiShiDa_fly.kml", "KML/BeiShiDa_fly.kml")
+    kml_found = next((p for p in kml_candidates if os.path.exists(os.path.join(DATA, p))), None)
+    print(f"{OK if kml_found else BAD} {kml_found or kml_candidates[0]}")
 
 
 def check_caches():

@@ -3,13 +3,20 @@
 import argparse
 import json
 from pathlib import Path
+import sys
 
 import numpy as np
 import rasterio
 
-from verify_canopy_release import ROOT, score
-from bnuz_hsi.data.canopy import V5_TREE_SUPPORT, neighborhood_heights, read_canopy_grid, refine_labels
-from bnuz_hsi.data.roof_veto import CONFIDENCE_CODE, ROOF_ENCODING, revise_roof, roof_cutoff, spectral_support
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(ROOT / "src"))
+if str(ROOT / "scripts") not in sys.path:
+    sys.path.insert(0, str(ROOT / "scripts"))
+
+from verify_canopy_release import score  # noqa: E402
+from bnuz_hsi.data.canopy import V5_TREE_SUPPORT, neighborhood_heights, read_canopy_grid, refine_labels  # noqa: E402
+from bnuz_hsi.data.roof_veto import CONFIDENCE_CODE, ROOF_ENCODING, revise_roof, roof_cutoff, spectral_support  # noqa: E402
 
 
 def main():

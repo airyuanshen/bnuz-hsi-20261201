@@ -145,6 +145,20 @@ def _infer_tabular_group_single_pass(
     return out_timings
 
 
+def _forward_with_optional_tta(net: torch.nn.Module, xb: torch.Tensor, tta: bool) -> torch.Tensor:
+    """Run net(xb), optionally averaging logits across all 8 dihedral (rot90 x flip) views."""
+    if not tta:
+        return net(xb)
+    acc = None
+    for k in range(4):
+        xr = torch.rot90(xb, k, dims=[2, 3]) if k else xb
+        for flip in (False, True):
+            xv = torch.flip(xr, dims=[3]) if flip else xr
+            out = net(xv)
+            acc = out if acc is None else acc + out
+    return acc / 8.0
+
+
 def _infer_patch_cnn_gpu_unfold(
     entry: dict,
     bundle_dir: str,
@@ -154,6 +168,7 @@ def _infer_patch_cnn_gpu_unfold(
     mask: np.ndarray,
     prob_accum: np.ndarray,
     dev,
+    tta: bool = False,
 ) -> float:
     """Zero-copy GPU Tensor.unfold sliding window restricted strictly to valid pixels."""
     t0 = time.time()
@@ -201,7 +216,7 @@ def _infer_patch_cnn_gpu_unfold(
                 for i in range(0, len(rr_loc), bs):
                     xb = patches[:, rr_t[i:i + bs], cc_t[i:i + bs], :, :].permute(1, 0, 2, 3).contiguous()
                     with torch.amp.autocast("cuda", enabled=use_amp):
-                        logits = net(xb)
+                        logits = _forward_with_optional_tta(net, xb, tta=tta)
                     preds.append(torch.softmax(logits.float(), dim=1).cpu().numpy())
             p = np.concatenate(preds, axis=0)
             prob_accum[:, rr_loc + r0, cc_loc] += (w * p.T).astype(np.float32)
@@ -256,23 +271,6 @@ def _infer_sp_gat(
     return dt
 
 
-def _dihedral_tta_forward(net_cls):
-    """Wrap net_cls.forward to average the 8 dihedral views (rot90 x2 flips)."""
-    orig = net_cls.forward
-
-    def forward(self, x):
-        acc = None
-        for k in range(4):
-            xr = torch.rot90(x, k, dims=[2, 3])
-            for flip in (False, True):
-                xv = torch.flip(xr, dims=[3]) if flip else xr
-                o = orig(self, xv)
-                acc = o if acc is None else acc + o
-        return acc / 8.0
-
-    return forward, orig
-
-
 def run_production_inference(
     bundle_name: str = "production_bundle",
     out_dir: str = OUT_DIR,
@@ -284,7 +282,8 @@ def run_production_inference(
     t_all = time.time()
     store = store or MosaicStore(CACHE_DIR)
     bundle_dir = os.path.join(MODEL_DIR, bundle_name)
-    manifest = json.load(open(os.path.join(bundle_dir, "manifest.json")))
+    with open(os.path.join(bundle_dir, "manifest.json"), encoding="utf-8") as mf:
+        manifest = json.load(mf)
 
     feat_names, F = store.feature_stack()
     mask = store.mask()
@@ -297,11 +296,8 @@ def run_production_inference(
 
     prob = np.zeros((10, store.H, store.W), dtype=np.float32)
     w_total = sum(float(m["weight"]) for m in manifest["models"])
-    _tta_orig = None
     if tta:
-        _tta_fw, _tta_orig = _dihedral_tta_forward(MultiScaleSSRN)
-        MultiScaleSSRN.forward = _tta_fw
-        print("  [infer] TTA enabled: 8 dihedral views on the CNN arm", flush=True)
+        print("  [infer] TTA enabled: 8 dihedral views on patch-CNN arm(s)", flush=True)
     timings: Dict[str, float] = {}
 
     tabular_entries = [m for m in manifest["models"] if m["kind"] in ("rf", "xgb", "catboost", "svm", "resmlp")]
@@ -313,7 +309,7 @@ def run_production_inference(
     ))
     for entry in patch_entries:
         timings[entry["name"]] = _infer_patch_cnn_gpu_unfold(
-            entry, bundle_dir, store, feat_names, F, mask, prob, dev
+            entry, bundle_dir, store, feat_names, F, mask, prob, dev, tta=tta
         )
     for entry in graph_entries:
         timings[entry["name"]] = _infer_sp_gat(
@@ -360,7 +356,7 @@ def run_production_inference(
             cn=CLASS_NAMES_CN[c], px=n, ha=round(n * px_ha, 2),
             pct=round(100.0 * n / max(1, int(mask.sum())), 2),
         )
-    json.dump(stats, open(os.path.join(out_dir, "stats.json"), "w", encoding="utf-8"),
-              ensure_ascii=False, indent=1)
+    with open(os.path.join(out_dir, "stats.json"), "w", encoding="utf-8") as sf:
+        json.dump(stats, sf, ensure_ascii=False, indent=1)
     print(f"Optimised full-scene inference done in {stats['total_infer_seconds']}s -> {out_dir}", flush=True)
     return stats

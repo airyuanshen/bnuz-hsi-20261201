@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 
 import numpy as np
 import rasterio
@@ -59,12 +60,15 @@ def main():
             part = slice(start, start + 65536)
             feat = red_edge_features(cube, wavelengths, rows[part], cols[part])
             support[rows[part], cols[part]] = spectral_support(feat, cutoff)
-        with rasterio.open(args.output, "w", **dict(land.profile, nodata=255)) as dest:
-            dest.write(support, 1)
-            dest.set_band_description(1, "Confidence-gated VNIR roof evidence")
-            dest.update_tags(roof_encoding=ROOF_ENCODING, red_edge_cutoff=f"{cutoff:.9f}",
-                             roof_roi_quantile=str(ROOF_QUANTILE), confidence_code_max=str(CONFIDENCE_CODE),
-                             support_classes="0=none,1=sparse-vegetation evidence,255=NoData")
+        with TemporaryDirectory(prefix="roof-support-", dir=args.output.parent) as tmpdir:
+            staged = Path(tmpdir) / args.output.name
+            with rasterio.open(staged, "w", **dict(land.profile, nodata=255)) as dest:
+                dest.write(support, 1)
+                dest.set_band_description(1, "Confidence-gated VNIR roof evidence")
+                dest.update_tags(roof_encoding=ROOF_ENCODING, red_edge_cutoff=f"{cutoff:.9f}",
+                                 roof_roi_quantile=str(ROOF_QUANTILE), confidence_code_max=str(CONFIDENCE_CODE),
+                                 support_classes="0=none,1=sparse-vegetation evidence,255=NoData")
+            staged.replace(args.output)
     print(f"Roof red-edge cutoff {cutoff:.9f}, {np.count_nonzero(support == 1):,} candidate pixels")
 
 

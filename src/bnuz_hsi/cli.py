@@ -55,7 +55,8 @@ def cmd_info(_args):
     print(f"Model bundles: {bundles}")
     stats_p = os.path.join(OUT_DIR, "stats.json")
     if os.path.exists(stats_p):
-        st = json.load(open(stats_p, encoding="utf-8"))
+        with open(stats_p, encoding="utf-8") as sf:
+            st = json.load(sf)
         print(f"Latest output: total_ha={st.get('total_mapped_ha')}, "
               f"infer_s={st.get('total_infer_seconds')}, models={st.get('models')}")
 

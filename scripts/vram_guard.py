@@ -5,11 +5,12 @@ Owner-first policy (hard-coded rules, not best effort):
   R1  start   : refuse to start when free VRAM < HSI_VRAM_START_GIB (default 16.5)
   R2  low     : while running, if free VRAM < HSI_VRAM_LOW_GIB (default 5.5) ->
                 release our cached blocks, and if still below -> os._exit(97)
-  R3  27B     : if a foreign (not ours) process on the GPU holds more than
+  R3  27B     : if a foreign (not ours) process on the SAME GPU holds more than
                 HSI_VRAM_FOREIGN_BIG_GIB (default 25 GiB) — i.e. the owner started
                 a large LLM such as a 27B checkpoint (~61 GiB) — we yield at once
                 unless free memory still covers both of us with margin
-                (HSI_VRAM_FORCE_FIT=1 allows that, default off).
+                (HSI_VRAM_FORCE_FIT=1 enables headroom coexistence, default on;
+                set HSI_VRAM_FORCE_FIT=0 for strict veto).
   R4  growth  : if the foreign footprint grows by more than
                 HSI_VRAM_GROWTH_GIB (default 12) above the value seen at start,
                 we yield (a new job moved in).
@@ -29,7 +30,7 @@ START_MIN_GIB = max(float(os.environ.get("HSI_VRAM_START_GIB", "16.5")),
 FOREIGN_BIG_GIB = float(os.environ.get("HSI_VRAM_FOREIGN_BIG_GIB", "25.0"))
 GROWTH_GIB = float(os.environ.get("HSI_VRAM_GROWTH_GIB", "12.0"))
 POLL_S = float(os.environ.get("HSI_VRAM_POLL_S", "2.0"))
-FORCE_FIT = True   # R3 now uses an explicit headroom test instead of a hard veto
+FORCE_FIT = os.environ.get("HSI_VRAM_FORCE_FIT", "1").strip().lower() not in ("0", "false", "no")
 MARGIN_GIB = float(os.environ.get("HSI_VRAM_MARGIN_GIB", "4.0"))
 YIELD_CODE = 97
 
@@ -50,13 +51,24 @@ def _free_gib(torch):
     return free / 2**30
 
 
+def _target_gpu_id() -> str | None:
+    """Resolve the single physical GPU index/UUID for nvidia-smi scoping on multi-GPU nodes."""
+    for key in ("CUDA_VISIBLE_DEVICES", "SLURM_STEP_GPUS", "SLURM_JOB_GPUS"):
+        val = os.environ.get(key, "").strip()
+        if val and "," not in val:
+            return val
+    return None
+
+
 def _gpu_procs():
-    """[(pid, used_MiB)] for every process on GPU 0, via nvidia-smi."""
+    """[(pid, used_MiB)] for every process on the assigned GPU, via nvidia-smi."""
     try:
-        out = subprocess.run(
-            ["nvidia-smi", "--query-compute-apps=pid,used_gpu_memory",
-             "--format=csv,noheader,nounits"],
-            capture_output=True, text=True, timeout=10).stdout
+        cmd = ["nvidia-smi"]
+        gpu_id = _target_gpu_id()
+        if gpu_id is not None:
+            cmd += ["-i", gpu_id]
+        cmd += ["--query-compute-apps=pid,used_gpu_memory", "--format=csv,noheader,nounits"]
+        out = subprocess.run(cmd, capture_output=True, text=True, timeout=10).stdout
         procs = []
         for line in out.strip().splitlines():
             parts = [p.strip() for p in line.split(",")]
@@ -150,7 +162,7 @@ def start_guard(job_tag: str = "hsi") -> bool:
                     # R3 — the owner started a big model (e.g. 27B need ~61 GiB)
                     if foreign > FOREIGN_BIG_GIB:
                         need = LOW_GIB + mine_r + MARGIN_GIB
-                        keep = f > need
+                        keep = FORCE_FIT and (f > need)
                         if not keep:
                             yield_now(torch, f"big foreign job ({foreign:.1f} GiB) and only "
                                              f"{f:.1f} GiB free (need {need:.1f})", f)
@@ -165,8 +177,8 @@ def start_guard(job_tag: str = "hsi") -> bool:
                         yield_now(torch, f"foreign footprint jumped to {foreign:.1f} GiB", f)
                 except SystemExit:
                     raise
-                except Exception:
-                    pass
+                except Exception as exc:
+                    print(f"[guard] telemetry poll warning: {type(exc).__name__}: {exc}", flush=True)
                 time.sleep(POLL_S)
 
         th = threading.Thread(target=_thread, name="vram-guard", daemon=True)

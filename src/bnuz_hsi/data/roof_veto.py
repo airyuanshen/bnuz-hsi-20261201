@@ -23,6 +23,7 @@ def red_edge_features(cube, wavelengths, rows, cols):
     def ratio(upper, lower):
         return (upper - lower) / np.maximum(upper + lower, 0.005)
 
+    # Keep 4-column layout (NDVI, RE_750_705, RE_860_705, red-valley) matching e24_roi_replay.npz.
     return np.column_stack((ratio(r860, r675), ratio(r750, r705), ratio(r860, r705),
                             (continuum - r675) / np.maximum(continuum, 0.005)))
 
@@ -38,7 +39,8 @@ def roof_cutoff(red_edge, truth, roi, train, quantile=ROOF_QUANTILE):
     _, inverse, counts = np.unique(roi[mask], return_inverse=True, return_counts=True)
     order = np.argsort(values, kind="stable")
     cumulative = np.cumsum((1.0 / counts[inverse])[order])
-    return float(values[order[np.searchsorted(cumulative, quantile * cumulative[-1])]])
+    idx = min(int(np.searchsorted(cumulative, quantile * cumulative[-1])), len(order) - 1)
+    return float(values[order[idx]])
 
 
 def spectral_support(features, cutoff):
