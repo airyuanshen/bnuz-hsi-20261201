@@ -130,3 +130,13 @@ uv run python main.py benchmark
 # 如需强制回退 CPU 对照
 $env:BNUZ_DEVICE = "cpu"; uv run python main.py infer --bundle champion_v3; Remove-Item Env:BNUZ_DEVICE
 ```
+
+---
+
+## v4 状态（2026-12-03）
+
+* 生产源码改动：`cli.py`（+`champion_v4eq` 预设、+`infer --tta` 默认关）、`engine/predictor.py`（+`_dihedral_tta_forward`、`run_production_inference(..., tta=False)`）——均为增量、向后兼容。
+* 实验：E11（分层/类平衡/LOSO）、E12（TTA 单臂）、E13（三臂融合方案）、**E14（同口径复核，决定性）**。
+* **结论**：等权与冠军权重在同口径下统计打平（McNemar p=0.150），默认保持 `champion_v3`；DINOv3-SAT 臂贡献最大。
+* **性能**：A800 上全图推理 61.2 s（`champion_v4eq`）/ 103 s（三臂+TTA）/ 157.7 s（v3 基线）；显存峰值 2.33 GiB。
+* **未完成/待办**：草坪（F1 0.732）与稀疏植被（0.636）两个类的改进；SAM3 仅完成能力探测脚本，未接入主链。

@@ -63,6 +63,15 @@
 *.pkl
 *.pickle
 *.cbm
+
+# Small, versioned campus inputs and output for the release demonstration.
+!/examples/canopy/champion_v3.tif
+!/examples/canopy/campus_chm_support.tif
+!/examples/canopy/e21_roi_replay.npz
+!/results/champion_v4_chm.tif
+!/examples/v5/roof_support.tif
+!/examples/v5/e24_roi_replay.npz
+!/results/champion_v5.tif
 *.ubj
 
 # ---- 4. ML framework runtime artifacts & HuggingFace caches ------------------

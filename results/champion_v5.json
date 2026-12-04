@@ -1,0 +1,35 @@
+{
+  "source_map": "champion_v3.tif",
+  "output_map": "champion_v5.tif",
+  "support_radius_pixels": 3,
+  "tree_to_grass": 312638,
+  "grass_to_tree": 179980,
+  "pixels_by_original_class": [
+    2252607,
+    312071,
+    1995918,
+    693347,
+    57420,
+    303876,
+    260267,
+    336859,
+    155786,
+    72946,
+    132751
+  ],
+  "pixels_by_revised_class": [
+    2252607,
+    312071,
+    1863260,
+    826005,
+    57420,
+    303876,
+    260267,
+    312726,
+    155786,
+    97079,
+    132751
+  ],
+  "roof_to_sparse": 24133,
+  "tree_support_fraction": 0.75
+}
