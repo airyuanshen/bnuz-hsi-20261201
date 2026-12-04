@@ -256,11 +256,29 @@ def _infer_sp_gat(
     return dt
 
 
+def _dihedral_tta_forward(net_cls):
+    """Wrap net_cls.forward to average the 8 dihedral views (rot90 x2 flips)."""
+    orig = net_cls.forward
+
+    def forward(self, x):
+        acc = None
+        for k in range(4):
+            xr = torch.rot90(x, k, dims=[2, 3])
+            for flip in (False, True):
+                xv = torch.flip(xr, dims=[3]) if flip else xr
+                o = orig(self, xv)
+                acc = o if acc is None else acc + o
+        return acc / 8.0
+
+    return forward, orig
+
+
 def run_production_inference(
     bundle_name: str = "production_bundle",
     out_dir: str = OUT_DIR,
     title: Optional[str] = None,
     store: Optional[MosaicStore] = None,
+    tta: bool = False,
 ) -> dict:
     """Load persisted model bundle, run optimised full-scene inference, and write all GIS products."""
     t_all = time.time()
@@ -279,6 +297,11 @@ def run_production_inference(
 
     prob = np.zeros((10, store.H, store.W), dtype=np.float32)
     w_total = sum(float(m["weight"]) for m in manifest["models"])
+    _tta_orig = None
+    if tta:
+        _tta_fw, _tta_orig = _dihedral_tta_forward(MultiScaleSSRN)
+        MultiScaleSSRN.forward = _tta_fw
+        print("  [infer] TTA enabled: 8 dihedral views on the CNN arm", flush=True)
     timings: Dict[str, float] = {}
 
     tabular_entries = [m for m in manifest["models"] if m["kind"] in ("rf", "xgb", "catboost", "svm", "resmlp")]
