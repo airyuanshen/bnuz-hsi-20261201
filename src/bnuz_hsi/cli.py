@@ -91,6 +91,13 @@ def main():
     p_canopy.add_argument("--output", required=True, help="Output land-cover GeoTIFF")
     p_canopy.add_argument("--radius", type=int, default=3, help="Support radius in land-cover pixels (default: 3)")
 
+    p_v5 = sub.add_parser("refine-v5", help="Apply the v5 canopy and red-edge rules on CPU")
+    p_v5.add_argument("--v3-map", required=True, help="Input v3 land-cover GeoTIFF")
+    p_v5.add_argument("--canopy-grid", required=True, help="Aligned height or canopy-support GeoTIFF")
+    p_v5.add_argument("--roof-support", required=True, help="Aligned v5 VNIR roof-evidence GeoTIFF")
+    p_v5.add_argument("--output", required=True, help="Output land-cover GeoTIFF")
+    p_v5.add_argument("--strict-canopy", action="store_true", help="Keep v4's unanimous canopy support rule")
+
     sub.add_parser("benchmark", help="Run unified E10 LORO leaderboard and ensemble search")
 
     args = parser.parse_args()
@@ -124,6 +131,12 @@ def main():
         from bnuz_hsi.data.canopy import refine_map
 
         print(json.dumps(refine_map(args.v3_map, args.canopy_grid, args.output, radius=args.radius), indent=2))
+    elif args.cmd == "refine-v5":
+        from bnuz_hsi.data.canopy import V5_TREE_SUPPORT, refine_map
+
+        report = refine_map(args.v3_map, args.canopy_grid, args.output, roof_support=args.roof_support,
+                            tree_support=1.0 if args.strict_canopy else V5_TREE_SUPPORT)
+        print(json.dumps(report, indent=2))
     elif args.cmd == "benchmark":
         from bnuz_hsi.benchmarks.leaderboard import run_leaderboard
         run_leaderboard()
